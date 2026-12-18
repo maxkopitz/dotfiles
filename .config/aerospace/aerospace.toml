@@ -75,6 +75,7 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
     ctrl-alt-cmd-shift-c = 'reload-config'
 
     ctrl-alt-cmd-r = 'mode resize'
+    ctrl-alt-cmd-shift-m = 'move-workspace-to-monitor --wrap-around next'
 
 [mode.resize.binding]
     h = 'resize width -50'

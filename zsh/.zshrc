@@ -46,8 +46,8 @@ export SDKMAN_DIR="$HOME/.sdkman"
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
 
@@ -72,3 +72,7 @@ export PATH=$HOME/.luarocks/bin:$PATH
 
 # opencode
 export PATH=/Users/maxwellkopitz/.opencode/bin:$PATH
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/maxwellkopitz/.local/bin:$PATH"
