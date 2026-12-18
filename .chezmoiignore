@@ -1,5 +1,6 @@
 # Repo-only files (never copied into $HOME)
 README.md
+CLAUDE.md
 docs/
 src/
 
