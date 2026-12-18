@@ -1,3 +1,7 @@
 [".config/alacritty/themes"]
     type = "git-repo"
     url = "https://github.com/alacritty/alacritty-theme.git"
+
+[".config/nvim"]
+    type = "git-repo"
+    url = "https://github.com/maxkopitz/nvim.git"
