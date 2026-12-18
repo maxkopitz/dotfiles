@@ -1,0 +1,13 @@
+# Repo-only files (never copied into $HOME)
+README.md
+docs/
+src/
+
+{{ if ne .chezmoi.os "darwin" }}
+.config/aerospace/
+{{ end }}
+
+{{ if ne .chezmoi.os "linux" }}
+.local/scripts/i3-exit
+.local/scripts/mestartup
+{{ end }}

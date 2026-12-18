@@ -1,0 +1,13 @@
+{{- /* Rendered into ~/.config/chezmoi/chezmoi.toml by `chezmoi init`. Prompts once per machine. */ -}}
+{{- $name := promptStringOnce . "name" "Git name" "Maxwell Kopitz" -}}
+{{- $email := promptStringOnce . "email" "Git email" -}}
+
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+
+# Secrets: use `{{ "{{" }} onepasswordRead "op://Vault/Item/field" {{ "}}" }}` in any .tmpl file.
+[onepassword]
+    command = "op"

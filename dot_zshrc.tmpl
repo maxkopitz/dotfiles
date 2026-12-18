@@ -24,13 +24,13 @@ alias vim="nvim"
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-if [[ $(uname) == "Darwin" ]]; then
-    PATH="/usr/local/opt/grep/libexec/gnubin:$PATH"
-    export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
-    export PATH="/opt/homebrew/bin:$PATH"
-else;
-    export SSH_AUTH_SOCK=~/.1password/agent.sock
-fi
+{{ if eq .chezmoi.os "darwin" -}}
+PATH="/usr/local/opt/grep/libexec/gnubin:$PATH"
+export SSH_AUTH_SOCK=~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
+export PATH="/opt/homebrew/bin:$PATH"
+{{- else -}}
+export SSH_AUTH_SOCK=~/.1password/agent.sock
+{{- end }}
 
 eval "$(fnm env --use-on-cd --shell zsh)"
 
@@ -44,7 +44,11 @@ export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
 
 # pnpm
+{{ if eq .chezmoi.os "darwin" -}}
 export PNPM_HOME="$HOME/Library/pnpm"
+{{- else -}}
+export PNPM_HOME="$HOME/.local/share/pnpm"
+{{- end }}
 case ":$PATH:" in
   *":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
@@ -55,7 +59,11 @@ bindkey -v
 # Yank to the system clipboard
 function vi-yank-xclip {
     zle vi-yank
+{{- if eq .chezmoi.os "darwin" }}
    echo "$CUTBUFFER" | pbcopy -i
+{{- else }}
+   echo "$CUTBUFFER" | xclip -selection clipboard
+{{- end }}
 }
 
 zle -N vi-yank-xclip
@@ -65,14 +73,14 @@ bindkey -M vicmd 'y' vi-yank-xclip
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
 export PATH=$PATH:$HOME/go/bin
 
-if [[ $(uname) == "Darwin" ]]; then
-    export PATH="/usr/local/opt/postgresql@15/bin:$PATH"
-fi
+{{ if eq .chezmoi.os "darwin" -}}
+export PATH="/usr/local/opt/postgresql@15/bin:$PATH"
+{{ end -}}
 export PATH=$HOME/.luarocks/bin:$PATH
 
 # opencode
-export PATH=/Users/maxwellkopitz/.opencode/bin:$PATH
+export PATH=$HOME/.opencode/bin:$PATH
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/maxwellkopitz/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
