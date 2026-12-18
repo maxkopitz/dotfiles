@@ -11,6 +11,8 @@ chezmoi init --apply git@github.com:maxkopitz/dotfiles.git
 
 `init` asks for your git name and email once, then saves them to `~/.config/chezmoi/chezmoi.toml` (that file is not committed).
 
+It also installs the 1Password app and CLI if they're missing (Homebrew on macOS, AUR on Arch; may ask for your sudo password). Afterwards, open 1Password, sign in, and turn on **Settings → Developer → Use the SSH agent**.
+
 To keep the repo at `~/dotfiles` instead of `~/.local/share/chezmoi`:
 
 ```sh

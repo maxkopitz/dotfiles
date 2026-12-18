@@ -11,3 +11,7 @@ sourceDir = {{ .chezmoi.sourceDir | quote }}
 # Secrets: use `{{ "{{" }} onepasswordRead "op://Vault/Item/field" {{ "}}" }}` in any .tmpl file.
 [onepassword]
     command = "op"
+
+# Install 1Password + op before templates are read (fast no-op once installed).
+[hooks.read-source-state.pre]
+    command = {{ joinPath .chezmoi.sourceDir ".install-1password.sh" | quote }}
