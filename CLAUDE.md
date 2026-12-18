@@ -42,7 +42,9 @@ Any file or directory without a leading `.` that is **not** listed in `.chezmoii
 
 - `.chezmoi.toml.tmpl`: rendered by `chezmoi init` into the per-machine config. Prompts once for `name` and `email` (exposed as `.name` / `.email` in templates) and configures 1Password (`op`).
 - `.chezmoiignore`: a template. Excludes repo-only paths (`README.md`, `CLAUDE.md`, `docs/`, `src/`), aerospace on non-macOS, and the i3/xrandr scripts (`i3-exit`, `mestartup`) on non-Linux.
-- `.chezmoiexternal.toml`: clones upstream `alacritty-theme` into `~/.config/alacritty/themes` (refreshed weekly). Don't vendor themes into the repo; `alacritty.toml` imports from that path.
+- `.chezmoiexternal.toml`: git repos chezmoi clones when missing. Neither entry has a `refreshPeriod`, so chezmoi never pulls them after the first clone; update them with git directly.
+  - `~/.config/alacritty/themes` ← upstream `alacritty-theme`. Don't vendor themes into the repo; `alacritty.toml` imports from that path.
+  - `~/.config/nvim` ← `maxkopitz/nvim`, a separate repo with its own history. Edit, commit and push nvim config inside `~/.config/nvim`, not here.
 
 ## Templates and secrets
 
