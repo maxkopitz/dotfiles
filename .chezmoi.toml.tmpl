@@ -15,3 +15,5 @@ sourceDir = {{ .chezmoi.sourceDir | quote }}
 # Install 1Password + op before templates are read (fast no-op once installed).
 [hooks.read-source-state.pre]
     command = {{ joinPath .chezmoi.sourceDir ".install-1password.sh" | quote }}
+[edit]
+    command = "nvim"
