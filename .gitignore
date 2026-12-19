@@ -12,3 +12,14 @@ Thumbs.db
 # Files that might appear on external disks
 .Spotlight-V100
 .Trashes
+
+# Secrets: never commit
+.env
+.env.*
+*.pem
+*.key
+id_*
+!id_*.pub
+.npmrc
+hosts.yml
+*.age
