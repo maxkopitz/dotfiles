@@ -22,6 +22,23 @@
 ------------------
 
 -- See https://wiki.hypr.land/configuring/core/monitors/
+-- MSI MPG271QX OLED (left), max 360 Hz
+hl.monitor({
+    output   = "DP-1",
+    mode     = "2560x1440@360",
+    position = "0x0",
+    scale    = 1,
+})
+
+-- ASUS VG27A (right), max 144 Hz at 1440p
+hl.monitor({
+    output   = "HDMI-A-1",
+    mode     = "2560x1440@144",
+    position = "2560x0",
+    scale    = 1,
+})
+
+-- Fallback for any other monitor that gets plugged in
 hl.monitor({
     output   = "",
     mode     = "preferred",
