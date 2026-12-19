@@ -5,3 +5,7 @@
 [".config/nvim"]
     type = "git-repo"
     url = "https://github.com/maxkopitz/nvim.git"
+
+[".oh-my-zsh"]
+    type = "git-repo"
+    url = "https://github.com/ohmyzsh/ohmyzsh.git"
