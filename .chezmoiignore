@@ -9,6 +9,8 @@ src/
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
+.config/hypr/
 .local/scripts/i3-exit
 .local/scripts/mestartup
+.local/scripts/setup-gnome-keyring
 {{ end }}

@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Set up gnome-keyring as the Secret Service (org.freedesktop.secrets) on Arch.
+#
+# Needed by 1Password to remember 2FA tokens, and by anything using libsecret.
+# Follows Omarchy's approach: a passwordless default keyring that never locks,
+# relying on full-disk encryption (LUKS) to protect it at rest.
+#
+# Safe to re-run. Usage: setup-gnome-keyring [--force]
+#   --force  back up existing keyrings and recreate the default one
+
+set -euo pipefail
+
+KEYRING_DIR="$HOME/.local/share/keyrings"
+KEYRING_FILE="$KEYRING_DIR/Default_keyring.keyring"
+DEFAULT_FILE="$KEYRING_DIR/default"
+FORCE=0
+
+[[ "${1:-}" == "--force" ]] && FORCE=1
+
+info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+command -v pacman >/dev/null || die "this script is for Arch Linux"
+
+# 1. Packages
+missing=()
+for pkg in gnome-keyring libsecret; do
+    pacman -Q "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+done
+if ((${#missing[@]})); then
+    info "Installing ${missing[*]}"
+    sudo pacman -S --needed --noconfirm "${missing[@]}"
+else
+    info "gnome-keyring and libsecret already installed"
+fi
+
+# 2. Passwordless default keyring
+if ! lsblk -no TYPE 2>/dev/null | grep -qx crypt; then
+    warn "no LUKS volume found: a passwordless keyring is stored unencrypted on disk"
+fi
+
+create_keyring=1
+if [[ -f "$KEYRING_FILE" && $FORCE -eq 0 ]]; then
+    info "Default keyring already exists, leaving it alone (use --force to recreate)"
+    create_keyring=0
+elif [[ -d "$KEYRING_DIR" ]] && compgen -G "$KEYRING_DIR/*.keyring" >/dev/null; then
+    if ((FORCE)); then
+        backup="$HOME/keyring-backup-$(date +%Y%m%d-%H%M%S)"
+        info "Backing up existing keyrings to $backup"
+        mkdir -p "$backup"
+        mv "$KEYRING_DIR"/* "$backup"/
+    else
+        die "other keyrings exist in $KEYRING_DIR; re-run with --force to back them up and replace them"
+    fi
+fi
+
+if ((create_keyring)); then
+    info "Creating passwordless default keyring"
+    mkdir -p "$KEYRING_DIR"
+    cat >"$KEYRING_FILE" <<EOF
+[keyring]
+display-name=Default keyring
+ctime=$(date +%s)
+mtime=0
+lock-on-idle=false
+lock-after=false
+EOF
+    echo "Default_keyring" >"$DEFAULT_FILE"
+    chmod 700 "$KEYRING_DIR"
+    chmod 600 "$KEYRING_FILE"
+    chmod 644 "$DEFAULT_FILE"
+fi
+
+# 3. Daemon: the systemd user socket runs only the secrets + pkcs11 components,
+#    so it doesn't take over SSH_AUTH_SOCK from 1Password's SSH agent.
+info "Enabling gnome-keyring-daemon.socket"
+systemctl --user enable --now gnome-keyring-daemon.socket
+if ((create_keyring)) && systemctl --user is-active --quiet gnome-keyring-daemon.service; then
+    info "Restarting gnome-keyring-daemon to load the new keyring"
+    systemctl --user restart gnome-keyring-daemon.service
+fi
+
+# 4. PAM: with a passwordless keyring, pam_gnome_keyring would create a second,
+#    password-protected "login" keyring. Omarchy removes it; just flag it here.
+if grep -lqs pam_gnome_keyring /etc/pam.d/*; then
+    warn "pam_gnome_keyring.so is enabled in: $(grep -ls pam_gnome_keyring /etc/pam.d/* | tr '\n' ' ')"
+    warn "consider removing it there so it doesn't create a separate password-protected keyring"
+fi
+
+# 5. Verify the Secret Service works end to end
+info "Testing the Secret Service"
+attr=(setup-gnome-keyring selftest)
+printf 'ok' | secret-tool store --label="setup-gnome-keyring self-test" "${attr[@]}"
+result=$(secret-tool lookup "${attr[@]}" || true)
+secret-tool clear "${attr[@]}" || true
+[[ "$result" == "ok" ]] || die "could not store and read back a secret; check: journalctl --user -u gnome-keyring-daemon"
+
+info "Done. Restart 1Password, unlock it, and enter your 2FA code once more."
