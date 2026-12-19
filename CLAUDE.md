@@ -41,7 +41,7 @@ Any file or directory without a leading `.` that is **not** listed in `.chezmoii
 ## Special files
 
 - `.chezmoi.toml.tmpl`: rendered by `chezmoi init` into the per-machine config. Prompts once for `name` and `email` (exposed as `.name` / `.email` in templates) and configures 1Password (`op`).
-- `.chezmoiignore`: a template. Excludes repo-only paths (`README.md`, `CLAUDE.md`, `docs/`, `src/`), aerospace on non-macOS, and Hyprland (`.config/hypr/`) and the Linux-only scripts (`i3-exit`, `mestartup`, `setup-gnome-keyring`) on non-Linux.
+- `.chezmoiignore`: a template. Excludes repo-only paths (`README.md`, `CLAUDE.md`, `docs/`, `src/`, `Brewfile`, `pkglist.txt`), aerospace on non-macOS, and Hyprland (`.config/hypr/`) and the Linux-only scripts (`i3-exit`, `mestartup`, `setup-gnome-keyring`) on non-Linux.
 - `.chezmoiexternal.toml`: git repos chezmoi clones when missing. Neither entry has a `refreshPeriod`, so chezmoi never pulls them after the first clone; update them with git directly.
   - `~/.config/alacritty/themes` ← upstream `alacritty-theme`. Don't vendor themes into the repo; `alacritty.toml` imports from that path.
   - `~/.config/nvim` ← `maxkopitz/nvim`, a separate repo with its own history. Edit, commit and push nvim config inside `~/.config/nvim`, not here.
@@ -51,7 +51,11 @@ Any file or directory without a leading `.` that is **not** listed in `.chezmoii
 - OS differences go in templates using `{{ if eq .chezmoi.os "darwin" }}`, not runtime `uname` checks. Current templates: `dot_zshrc.tmpl` (SSH agent socket, PATH, pnpm home, clipboard command) and `dot_gitconfig.tmpl` (user name and email).
 - Secrets come from 1Password via `{{ onepasswordRead "op://Vault/Item/field" }}` in a `.tmpl` file. Never commit secret values or per-machine data. The SSH agent is 1Password's on both OSes.
 - Use `$HOME` rather than hardcoded `/Users/<name>` paths so files work on Arch.
-- Software installation is intentionally out of scope (no `run_` scripts), with one exception: `.install-1password.sh` installs the 1Password app and `op` (brew casks on macOS, AUR via paru/yay/makepkg on Arch). It runs from the `hooks.read-source-state.pre` hook in `.chezmoi.toml.tmpl`, so it runs before templates are rendered, which a `run_before_` script would not. It runs on **every** chezmoi command, so keep its already-installed check fast. After editing `.chezmoi.toml.tmpl`, run `chezmoi init` to regenerate the local config.
+- chezmoi does not install software (no `run_` scripts). Package lists live in the repo and are installed by hand:
+  - macOS: `brew bundle --file=~/dotfiles/Brewfile`. Regenerate with `brew bundle dump --force --file=~/dotfiles/Brewfile`.
+  - Arch: `yay -S --needed - < ~/dotfiles/pkglist.txt` (official and AUR packages together). Regenerate with `pacman -Qqe | grep -vx yay-debug > ~/dotfiles/pkglist.txt`.
+  Both are listed in `.chezmoiignore`. Package names differ between Homebrew and pacman/AUR, so keep the two lists separate.
+- The one exception to the no-install rule: `.install-1password.sh` installs the 1Password app and `op` (brew casks on macOS, AUR via paru/yay/makepkg on Arch). It runs from the `hooks.read-source-state.pre` hook in `.chezmoi.toml.tmpl`, so it runs before templates are rendered, which a `run_before_` script would not. It runs on **every** chezmoi command, so keep its already-installed check fast. After editing `.chezmoi.toml.tmpl`, run `chezmoi init` to regenerate the local config.
 
 ## Git
 

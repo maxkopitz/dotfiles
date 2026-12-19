@@ -3,6 +3,8 @@ README.md
 CLAUDE.md
 docs/
 src/
+Brewfile
+pkglist.txt
 
 {{ if ne .chezmoi.os "darwin" }}
 .config/aerospace/
